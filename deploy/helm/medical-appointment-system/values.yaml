@@ -1,0 +1,53 @@
+global:
+  nameOverride: ""
+  fullnameOverride: ""
+
+images:
+  backend:
+    repository: medical-backend
+    tag: "local"
+    pullPolicy: IfNotPresent
+  frontend:
+    repository: medical-frontend
+    tag: "local"
+    pullPolicy: IfNotPresent
+  mysql:
+    repository: mysql
+    tag: "8.0"
+    pullPolicy: IfNotPresent
+
+mysql:
+  database: wellflowsyncdb
+  username: root
+  password: changeme
+  port: 3306
+  storage:
+    enabled: false
+    size: 1Gi
+
+backend:
+  replicaCount: 1
+  port: 8080
+  service:
+    type: ClusterIP
+    port: 8080
+  env:
+    SPRING_DATASOURCE_URL: jdbc:mysql://medical-mysql:3306/wellflowsyncdb?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    SPRING_DATASOURCE_USERNAME: root
+    SPRING_DATASOURCE_PASSWORD: changeme
+    SERVER_PORT: "8080"
+
+frontend:
+  replicaCount: 1
+  port: 8080
+  service:
+    type: ClusterIP
+    port: 80
+  # Path to backend inside the frontend. If frontend calls API via relative path, configure Ingress rules accordingly.
+
+ingress:
+  enabled: true
+  className: nginx
+  tls: false
+  frontendHost: medical.local
+  backendHost: api.medical.local
